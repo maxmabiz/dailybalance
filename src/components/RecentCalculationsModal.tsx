@@ -13,13 +13,14 @@ import {
 import { ClearOutlined, SearchOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { PLATFORMS } from '../mockData';
-import type { CalcRecord, CalcStatus } from '../types';
+import type { CalcRecord, CalcStatus, Platform } from '../types';
 
 const { Text } = Typography;
 
 interface RecentCalculationsModalProps {
   open: boolean;
   records: CalcRecord[];
+  platforms?: Platform[];
   onClose: () => void;
 }
 
@@ -42,6 +43,7 @@ const QUICK_STATUS: CalcStatus[] = ['processing', 'success', 'failed'];
 export default function RecentCalculationsModal({
   open,
   records,
+  platforms = PLATFORMS,
   onClose,
 }: RecentCalculationsModalProps) {
   const [keyword, setKeyword] = useState('');
@@ -65,11 +67,11 @@ export default function RecentCalculationsModal({
         if (!kw) return true;
         const haystack = [
           item.platformLabel,
+          item.submitter,
           item.currencies.join(' '),
           item.reason ?? '',
           item.dateRange.join(' '),
           item.submitTime,
-          item.submitter,
           STATUS_MAP[item.status].text,
         ]
           .join(' ')
@@ -87,61 +89,83 @@ export default function RecentCalculationsModal({
     setPlatform(undefined);
   };
 
+  const nowrapCell = () => ({
+  style: {
+    whiteSpace: 'nowrap' as const,
+    paddingInline: 8,
+  },
+});
+
   const columns: ColumnsType<CalcRecord> = [
-    {
-      title: '提交时间',
-      dataIndex: 'submitTime',
-      width: 160,
-      fixed: 'left',
-    },
     {
       title: '提交人',
       dataIndex: 'submitter',
-      width: 90,
+      width: 64,
+      fixed: 'left',
+      onCell: nowrapCell,
+      onHeaderCell: nowrapCell,
     },
     {
-      title: '日期范围',
-      key: 'dateRange',
-      width: 200,
-      render: (_, row) => `${row.dateRange[0]} ～ ${row.dateRange[1]}`,
+      title: '提交时间',
+      dataIndex: 'submitTime',
+      width: 148,
+      onCell: nowrapCell,
+      onHeaderCell: nowrapCell,
+      render: (value: string) => value,
     },
     {
       title: '支付平台',
       dataIndex: 'platformLabel',
-      width: 130,
+      width: 110,
+      onCell: nowrapCell,
+      onHeaderCell: nowrapCell,
     },
     {
       title: '账户',
       dataIndex: 'accountCount',
-      width: 80,
+      width: 56,
+      onCell: nowrapCell,
+      onHeaderCell: nowrapCell,
       render: (count: number) => `${count}个`,
     },
     {
       title: '币种',
       dataIndex: 'currencies',
-      width: 120,
+      width: 96,
+      onCell: nowrapCell,
+      onHeaderCell: nowrapCell,
       render: (currencies: string[]) => currencies.join('、'),
     },
     {
       title: '状态',
       dataIndex: 'status',
-      width: 100,
+      width: 84,
+      onCell: nowrapCell,
+      onHeaderCell: nowrapCell,
       render: (value: CalcStatus) => {
         const meta = STATUS_MAP[value];
-        return <Tag color={meta.color}>{meta.text}</Tag>;
+        return (
+          <Tag color={meta.color} style={{ marginInlineEnd: 0 }}>
+            {meta.text}
+          </Tag>
+        );
       },
     },
     {
       title: '完成时间',
       dataIndex: 'finishTime',
-      width: 160,
+      width: 148,
+      onCell: nowrapCell,
+      onHeaderCell: nowrapCell,
       render: (value?: string) => value || '—',
     },
     {
       title: '原因',
       dataIndex: 'reason',
-      width: 160,
+      width: 120,
       ellipsis: true,
+      onCell: nowrapCell,
+      onHeaderCell: nowrapCell,
       render: (value?: string) => value || '—',
     },
   ];
@@ -156,7 +180,7 @@ export default function RecentCalculationsModal({
           关闭
         </Button>,
       ]}
-      width={920}
+      width={880}
       destroyOnHidden
       centered
       className="recent-calc-modal"
@@ -167,7 +191,7 @@ export default function RecentCalculationsModal({
           <Input
             allowClear
             prefix={<SearchOutlined style={{ color: 'rgba(0,0,0,0.25)' }} />}
-            placeholder="搜索提交人、平台、币种、原因…"
+            placeholder="搜索提交人、平台、原因…"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             style={{ flex: 1.4 }}
@@ -177,7 +201,7 @@ export default function RecentCalculationsModal({
             placeholder="支付平台"
             style={{ width: 160 }}
             value={platform}
-            options={PLATFORMS}
+            options={platforms}
             onChange={(value) => setPlatform(value)}
           />
           <Select
@@ -220,10 +244,12 @@ export default function RecentCalculationsModal({
       <Table<CalcRecord>
         rowKey="id"
         size="small"
+        className="recent-calc-table"
         columns={columns}
         dataSource={filtered}
         pagination={false}
-        scroll={{ x: 1100, y: 420 }}
+        scroll={{ x: 840, y: 420 }}
+        tableLayout="fixed"
         locale={{
           emptyText: (
             <Empty

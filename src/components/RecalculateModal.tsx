@@ -9,7 +9,7 @@ import {
   Typography,
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
-import { ACCOUNTS, PLATFORMS } from '../mockData';
+import type { Account, Platform } from '../types';
 import type { RecalcFormValues } from '../types';
 
 const { RangePicker } = DatePicker;
@@ -19,6 +19,9 @@ const { Text } = Typography;
 interface RecalculateModalProps {
   open: boolean;
   submitting?: boolean;
+  platforms: Platform[];
+  accounts: Account[];
+  flowLabel?: string;
   onCancel: () => void;
   onSubmit: (values: RecalcFormValues) => void;
 }
@@ -34,6 +37,9 @@ interface FormFields {
 export default function RecalculateModal({
   open,
   submitting,
+  platforms,
+  accounts: accountList,
+  flowLabel = '收款流水',
   onCancel,
   onSubmit,
 }: RecalculateModalProps) {
@@ -43,19 +49,21 @@ export default function RecalculateModal({
 
   const accountOptions = useMemo(
     () =>
-      ACCOUNTS.filter((a) => a.platform === platform).map((a) => ({
-        value: a.value,
-        label: a.label,
-      })),
-    [platform],
+      accountList
+        .filter((a) => a.platform === platform)
+        .map((a) => ({
+          value: a.value,
+          label: a.label,
+        })),
+    [platform, accountList],
   );
 
   const currencyOptions = useMemo(() => {
-    const selected = ACCOUNTS.filter((a) => accounts.includes(a.value));
+    const selected = accountList.filter((a) => accounts.includes(a.value));
     const set = new Set<string>();
     selected.forEach((a) => a.currencies.forEach((c) => set.add(c)));
     return Array.from(set).map((c) => ({ value: c, label: c }));
-  }, [accounts]);
+  }, [accounts, accountList]);
 
   useEffect(() => {
     if (!open) {
@@ -68,7 +76,7 @@ export default function RecalculateModal({
   };
 
   const handleAccountsChange = (nextAccounts: string[]) => {
-    const selected = ACCOUNTS.filter((a) => nextAccounts.includes(a.value));
+    const selected = accountList.filter((a) => nextAccounts.includes(a.value));
     const allowed = new Set<string>();
     selected.forEach((a) => a.currencies.forEach((c) => allowed.add(c)));
     const currentCurrencies: string[] = form.getFieldValue('currencies') ?? [];
@@ -116,25 +124,16 @@ export default function RecalculateModal({
       confirmLoading={submitting}
       width={600}
       destroyOnHidden
-      maskClosable={false}
+      mask={{ closable: false }}
     >
-      <Form
-        form={form}
-        layout="vertical"
-        requiredMark="optional"
-        style={{ marginTop: 16 }}
-      >
+      <Form form={form} layout="vertical" requiredMark="optional" style={{ marginTop: 16 }}>
         <Form.Item
           label="重新计算日期"
           name="dateRange"
           rules={[{ required: true, message: '请选择重新计算日期' }]}
           extra="选择需要重新计算的日终日期，结束日期不能大于今天，单次最多31天"
         >
-          <RangePicker
-            style={{ width: '100%' }}
-            disabledDate={disabledDate}
-            format="YYYY-MM-DD"
-          />
+          <RangePicker style={{ width: '100%' }} disabledDate={disabledDate} format="YYYY-MM-DD" />
         </Form.Item>
 
         <Form.Item
@@ -144,17 +143,13 @@ export default function RecalculateModal({
         >
           <Select
             placeholder="请选择支付平台"
-            options={PLATFORMS}
+            options={platforms}
             onChange={handlePlatformChange}
             allowClear
           />
         </Form.Item>
 
-        <Form.Item
-          label="账户"
-          name="accounts"
-          rules={[{ required: true, message: '请选择账户' }]}
-        >
+        <Form.Item label="账户" name="accounts" rules={[{ required: true, message: '请选择账户' }]}>
           <Select
             mode="multiple"
             placeholder={platform ? '请选择账户' : '请先选择支付平台'}
@@ -191,9 +186,9 @@ export default function RecalculateModal({
         </Form.Item>
       </Form>
 
-      <Space direction="vertical" size={0} style={{ marginTop: -8 }}>
+      <Space orientation="vertical" size={0} style={{ marginTop: -8 }}>
         <Text type="secondary" style={{ fontSize: 12 }}>
-          系统将按「账户 × 币种 × 日期」维度逐日重算，不修改原始收款流水。
+          系统将按「账户 × 币种 × 日期」维度逐日重算，不修改原始{flowLabel}。
         </Text>
       </Space>
     </Modal>

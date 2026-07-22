@@ -50,3 +50,48 @@ export interface RecalcFormValues {
   currencies: string[];
   reason?: string;
 }
+
+export type SyncStatus = 'processing' | 'success' | 'failed';
+
+export interface FlowChannel {
+  value: string;
+  label: string;
+}
+
+export interface FlowRecord {
+  id: string;
+  channel: string;
+  channelLabel: string;
+  accountAlias: string;
+  entityName?: string;
+  tradeTime: string;
+  tradeId: string;
+  billNo?: string;
+  orderId?: string;
+  type?: string;
+  secondaryType?: string;
+  currency?: string;
+  amount?: number;
+  fee?: number;
+  payerName?: string;
+  payerAccount?: string;
+}
+
+export interface SyncFormValues {
+  channel: string;
+  dateRange: [string, string];
+  remark?: string;
+}
+
+export interface SyncRecord {
+  id: string;
+  submitTime: string;
+  submitter: string;
+  channel: string;
+  channelLabel: string;
+  dateRange: [string, string];
+  status: SyncStatus;
+  finishTime?: string;
+  remark?: string;
+  resultText: string;
+}

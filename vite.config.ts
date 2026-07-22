@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// GitHub Pages project site: https://<user>.github.io/dailybalance/
-export default defineConfig({
+// GitHub Pages: /dailybalance/ ；本地开发: /
+export default defineConfig(({ command }) => ({
   plugins: [react()],
-  base: '/dailybalance/',
-})
+  base: command === 'build' ? '/dailybalance/' : '/',
+}))
