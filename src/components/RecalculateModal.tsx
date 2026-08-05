@@ -22,12 +22,15 @@ interface RecalculateModalProps {
   platforms: Platform[];
   accounts: Account[];
   flowLabel?: string;
+  /** 为 true 时「重新计算日期」仅可选单日 */
+  singleDate?: boolean;
   onCancel: () => void;
   onSubmit: (values: RecalcFormValues) => void;
 }
 
 interface FormFields {
   dateRange: [Dayjs, Dayjs];
+  date: Dayjs;
   platform: string;
   accounts: string[];
   currencies: string[];
@@ -40,6 +43,7 @@ export default function RecalculateModal({
   platforms,
   accounts: accountList,
   flowLabel = '收款流水',
+  singleDate = false,
   onCancel,
   onSubmit,
 }: RecalculateModalProps) {
@@ -92,20 +96,28 @@ export default function RecalculateModal({
 
   const handleOk = async () => {
     const values = await form.validateFields();
-    const [start, end] = values.dateRange;
-    const days = end.diff(start, 'day') + 1;
-    if (days > 31) {
-      form.setFields([
-        {
-          name: 'dateRange',
-          errors: ['单次最多重新计算31天，请缩小日期范围'],
-        },
-      ]);
-      return;
+
+    let dateRange: [string, string];
+    if (singleDate) {
+      const day = values.date.format('YYYY-MM-DD');
+      dateRange = [day, day];
+    } else {
+      const [start, end] = values.dateRange;
+      const days = end.diff(start, 'day') + 1;
+      if (days > 31) {
+        form.setFields([
+          {
+            name: 'dateRange',
+            errors: ['单次最多重新计算31天，请缩小日期范围'],
+          },
+        ]);
+        return;
+      }
+      dateRange = [start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')];
     }
 
     onSubmit({
-      dateRange: [start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')],
+      dateRange,
       platform: values.platform,
       accounts: values.accounts,
       currencies: values.currencies,
@@ -127,14 +139,25 @@ export default function RecalculateModal({
       mask={{ closable: false }}
     >
       <Form form={form} layout="vertical" requiredMark="optional" style={{ marginTop: 16 }}>
-        <Form.Item
-          label="重新计算日期"
-          name="dateRange"
-          rules={[{ required: true, message: '请选择重新计算日期' }]}
-          extra="选择需要重新计算的日终日期，结束日期不能大于今天，单次最多31天"
-        >
-          <RangePicker style={{ width: '100%' }} disabledDate={disabledDate} format="YYYY-MM-DD" />
-        </Form.Item>
+        {singleDate ? (
+          <Form.Item
+            label="重新计算日期"
+            name="date"
+            rules={[{ required: true, message: '请选择重新计算日期' }]}
+            extra="每次只能选择一天，且不能大于今天"
+          >
+            <DatePicker style={{ width: '100%' }} disabledDate={disabledDate} format="YYYY-MM-DD" />
+          </Form.Item>
+        ) : (
+          <Form.Item
+            label="重新计算日期"
+            name="dateRange"
+            rules={[{ required: true, message: '请选择重新计算日期' }]}
+            extra="选择需要重新计算的日终日期，结束日期不能大于今天，单次最多31天"
+          >
+            <RangePicker style={{ width: '100%' }} disabledDate={disabledDate} format="YYYY-MM-DD" />
+          </Form.Item>
+        )}
 
         <Form.Item
           label="支付平台"

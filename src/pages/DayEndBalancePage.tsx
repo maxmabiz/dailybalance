@@ -288,7 +288,10 @@ export default function DayEndBalancePage({ config }: DayEndBalancePageProps) {
 
   const confirmSummary = pendingValues
     ? {
-        date: `${pendingValues.dateRange[0]} ～ ${pendingValues.dateRange[1]}`,
+        date:
+          pendingValues.dateRange[0] === pendingValues.dateRange[1]
+            ? pendingValues.dateRange[0]
+            : `${pendingValues.dateRange[0]} ～ ${pendingValues.dateRange[1]}`,
         platform:
           config.platforms.find((p) => p.value === pendingValues.platform)?.label ??
           pendingValues.platform,
@@ -406,6 +409,7 @@ export default function DayEndBalancePage({ config }: DayEndBalancePageProps) {
         platforms={config.platforms}
         accounts={config.accounts}
         flowLabel={config.flowLabel}
+        singleDate
         onCancel={() => setRecalcOpen(false)}
         onSubmit={handleRecalcSubmit}
       />
