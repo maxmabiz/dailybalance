@@ -1,11 +1,6 @@
-import type { Account, AccountBalanceRecord, BalanceRecord, CalcRecord, Platform } from './types';
+import type { Account, BalanceRecord, CalcRecord, Platform } from './types';
 
-export type PageKey =
-  | 'receipt-account-balance'
-  | 'receipt-balance'
-  | 'advance-balance'
-  | 'flow-details'
-  | 'advance-flow';
+export type PageKey = 'receipt-balance' | 'advance-balance' | 'flow-details' | 'advance-flow';
 
 export interface PageConfig {
   key: 'receipt-balance' | 'advance-balance';
@@ -24,7 +19,7 @@ export interface PageConfig {
 export const ENTITY_OPTIONS = [
   { value: 'hongqiuyun', label: '红秋云' },
   { value: 'hongqiuyun-tech', label: '红秋云科技' },
-  { value: 'xinghe-global', label: '星河国际' },
+  { value: 'hqy-global', label: 'HQY Global' },
 ];
 
 export const RECEIPT_PLATFORMS: Platform[] = [
@@ -85,7 +80,7 @@ export const RECEIPT_BALANCES: BalanceRecord[] = [
     platform: 'citic',
     platformLabel: '中信银行（司库）',
     accountAlias: 'CITIC-HK',
-    entityName: '星河国际',
+    entityName: 'HQY Global',
     currency: 'USD',
     dayEndBalance: 0,
     frozenBalance: 0,
@@ -107,7 +102,7 @@ export const RECEIPT_BALANCES: BalanceRecord[] = [
     platform: 'payoneer',
     platformLabel: 'Payoneer',
     accountAlias: 'PAYONEER-EU',
-    entityName: '星河国际',
+    entityName: 'HQY Global',
     currency: 'EUR',
     dayEndBalance: 18760.4,
     frozenBalance: 0,
@@ -129,7 +124,7 @@ export const RECEIPT_BALANCES: BalanceRecord[] = [
     platform: 'wise',
     platformLabel: 'Wise',
     accountAlias: 'WISE-EU',
-    entityName: '星河国际',
+    entityName: 'HQY Global',
     currency: 'EUR',
     dayEndBalance: 0,
     frozenBalance: 0,
@@ -317,157 +312,6 @@ export const ADVANCE_CALC_RECORDS: CalcRecord[] = [
   },
 ];
 
-export interface AccountBalancePageConfig {
-  key: 'receipt-account-balance';
-  title: string;
-  breadcrumb: string[];
-  platforms: Platform[];
-  records: AccountBalanceRecord[];
-  entityOptions: { value: string; label: string }[];
-}
-
-export const ACCOUNT_BALANCE_ENTITIES = ENTITY_OPTIONS;
-
-export const ACCOUNT_BALANCE_PLATFORMS: Platform[] = RECEIPT_PLATFORMS;
-
-export const ACCOUNT_BALANCE_RECORDS: AccountBalanceRecord[] = [
-  {
-    id: 'ab-demo-1',
-    entityName: '红秋云',
-    accountNo: 'HSBC-US｜****3210',
-    platform: 'hsbc',
-    platformLabel: '汇丰银行',
-    currency: 'USD',
-    balance: 128450.32,
-    platformUpdateTime: '2026-07-20 09:12:08',
-    updateTime: '2026-07-20 09:15:22',
-  },
-  {
-    id: 'ab-demo-2',
-    entityName: '红秋云科技',
-    accountNo: 'HSBC-HK｜****1188',
-    platform: 'hsbc',
-    platformLabel: '汇丰银行',
-    currency: 'HKD',
-    balance: 89210.0,
-    platformUpdateTime: '2026-07-20 09:12:08',
-    updateTime: '2026-07-20 09:15:22',
-  },
-  {
-    id: 'ab-demo-3',
-    entityName: '红秋云',
-    accountNo: 'CITIC-CN｜****6621',
-    platform: 'citic',
-    platformLabel: '中信银行（司库）',
-    currency: 'CNY',
-    balance: 356780.55,
-    updateTime: '2026-07-20 08:40:11',
-  },
-  {
-    id: 'ab-demo-4',
-    entityName: '星河国际',
-    accountNo: 'CITIC-HK｜****4409',
-    platform: 'citic',
-    platformLabel: '中信银行（司库）',
-    currency: 'USD',
-    balance: 0,
-    updateTime: '2026-07-20 08:40:11',
-  },
-  {
-    id: 'ab-demo-5',
-    entityName: '红秋云',
-    accountNo: 'PAYONEER-US｜****8892',
-    platform: 'payoneer',
-    platformLabel: 'Payoneer',
-    currency: 'USD',
-    balance: 45230.18,
-    platformUpdateTime: '2026-07-20 10:02:44',
-    updateTime: '2026-07-20 10:05:01',
-  },
-  {
-    id: 'ab-demo-6',
-    entityName: '星河国际',
-    accountNo: 'PAYONEER-EU｜****5531',
-    platform: 'payoneer',
-    platformLabel: 'Payoneer',
-    currency: 'EUR',
-    balance: 18760.4,
-    platformUpdateTime: '2026-07-20 10:02:44',
-    updateTime: '2026-07-20 10:05:01',
-  },
-  {
-    id: 'ab-demo-7',
-    entityName: '红秋云科技',
-    accountNo: 'WISE-US｜****2201',
-    platform: 'wise',
-    platformLabel: 'Wise',
-    currency: 'USD',
-    balance: 9210.66,
-    updateTime: '2026-07-20 11:18:36',
-  },
-  {
-    id: 'ab-demo-8',
-    entityName: '星河国际',
-    accountNo: 'WISE-EU｜****3366',
-    platform: 'wise',
-    platformLabel: 'Wise',
-    currency: 'EUR',
-    balance: 0,
-    updateTime: '2026-07-20 11:18:36',
-  },
-  {
-    id: 'ab-demo-9',
-    entityName: '红秋云',
-    accountNo: 'HSBC-US｜****3210',
-    platform: 'hsbc',
-    platformLabel: '汇丰银行',
-    currency: 'EUR',
-    balance: 26480.9,
-    platformUpdateTime: '2026-07-20 09:12:08',
-    updateTime: '2026-07-20 09:15:22',
-  },
-  {
-    id: 'ab-demo-10',
-    entityName: '红秋云科技',
-    accountNo: 'PAYONEER-UK｜****7740',
-    platform: 'payoneer',
-    platformLabel: 'Payoneer',
-    currency: 'GBP',
-    balance: 6388.12,
-    platformUpdateTime: '2026-07-20 10:02:44',
-    updateTime: '2026-07-20 10:05:01',
-  },
-  {
-    id: 'ab-demo-11',
-    entityName: '星河国际',
-    accountNo: 'WISE-US｜****2201',
-    platform: 'wise',
-    platformLabel: 'Wise',
-    currency: 'AUD',
-    balance: 4102.5,
-    updateTime: '2026-07-20 11:18:36',
-  },
-  {
-    id: 'ab-demo-12',
-    entityName: '红秋云',
-    accountNo: 'CITIC-CN｜****6621',
-    platform: 'citic',
-    platformLabel: '中信银行（司库）',
-    currency: 'USD',
-    balance: 0,
-    updateTime: '2026-07-20 08:40:11',
-  },
-];
-
-export const ACCOUNT_BALANCE_PAGE_CONFIG: AccountBalancePageConfig = {
-  key: 'receipt-account-balance',
-  title: '收款账户余额',
-  breadcrumb: ['Fund', '公司业务', '收款账户余额'],
-  platforms: ACCOUNT_BALANCE_PLATFORMS,
-  records: ACCOUNT_BALANCE_RECORDS,
-  entityOptions: ACCOUNT_BALANCE_ENTITIES,
-};
-
 export const PAGE_CONFIGS: Record<'receipt-balance' | 'advance-balance', PageConfig> = {
   'receipt-balance': {
     key: 'receipt-balance',
@@ -563,7 +407,7 @@ export const FLOW_RECORDS: import('./types').FlowRecord[] = [
     channel: 'airwallex',
     channelLabel: 'Airwallex',
     accountAlias: 'Airwallex-MAIN',
-    entityName: '星河国际',
+    entityName: 'HQY Global',
     tradeTime: '2026-07-20 18:22:41',
     tradeId: 'AWX20260720182241001',
     billNo: 'BILL-8821',
