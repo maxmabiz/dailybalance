@@ -11,10 +11,8 @@ import {
   Row,
   Select,
   Space,
-  Switch,
   Table,
   Tabs,
-  Typography,
 } from 'antd';
 import {
   DownloadOutlined,
@@ -26,11 +24,11 @@ import type { ColumnsType } from 'antd/es/table';
 import dayjs, { type Dayjs } from 'dayjs';
 import RecalculateModal from '../components/RecalculateModal';
 import RecentCalculationsModal from '../components/RecentCalculationsModal';
+import { matchZeroFilter, QuickZeroFilter, type ZeroFilter } from '../components/QuickZeroFilter';
 import type { PageConfig } from '../mockData';
 import type { BalanceRecord, CalcRecord, RecalcFormValues } from '../types';
 
 const { RangePicker } = DatePicker;
-const { Text } = Typography;
 
 interface FilterValues {
   platform?: string;
@@ -55,7 +53,8 @@ export default function DayEndBalancePage({ config }: DayEndBalancePageProps) {
   const [filterForm] = Form.useForm<FilterValues>();
   const [balances, setBalances] = useState<BalanceRecord[]>(config.balances);
   const [calcRecords, setCalcRecords] = useState<CalcRecord[]>(config.calcRecords);
-  const [onlyNonZero, setOnlyNonZero] = useState(false);
+  const [dayEndFilter, setDayEndFilter] = useState<ZeroFilter>('all');
+  const [frozenFilter, setFrozenFilter] = useState<ZeroFilter>('all');
   const [loading, setLoading] = useState(false);
   const [recalcOpen, setRecalcOpen] = useState(false);
   const [recentOpen, setRecentOpen] = useState(false);
@@ -67,7 +66,8 @@ export default function DayEndBalancePage({ config }: DayEndBalancePageProps) {
   useEffect(() => {
     setBalances(config.balances);
     setCalcRecords(config.calcRecords);
-    setOnlyNonZero(false);
+    setDayEndFilter('all');
+    setFrozenFilter('all');
     setRecalcOpen(false);
     setRecentOpen(false);
     setConfirmOpen(false);
@@ -83,9 +83,12 @@ export default function DayEndBalancePage({ config }: DayEndBalancePageProps) {
   }, [config, filterForm]);
 
   const filteredBalances = useMemo(() => {
-    if (!onlyNonZero) return balances;
-    return balances.filter((item) => item.dayEndBalance !== 0);
-  }, [balances, onlyNonZero]);
+    return balances.filter(
+      (item) =>
+        matchZeroFilter(item.dayEndBalance, dayEndFilter) &&
+        matchZeroFilter(item.frozenBalance, frozenFilter),
+    );
+  }, [balances, dayEndFilter, frozenFilter]);
 
   const accountAliasOptions = useMemo(() => {
     const aliases = Array.from(new Set(balances.map((b) => b.accountAlias)));
@@ -191,7 +194,8 @@ export default function DayEndBalancePage({ config }: DayEndBalancePageProps) {
       dateRange: [dayjs(config.defaultDate), dayjs(config.defaultDate)],
     });
     setBalances(config.balances);
-    setOnlyNonZero(false);
+    setDayEndFilter('all');
+    setFrozenFilter('all');
   };
 
   const handleOpenRecalc = () => {
@@ -263,15 +267,26 @@ export default function DayEndBalancePage({ config }: DayEndBalancePageProps) {
   };
 
   const columns: ColumnsType<BalanceRecord> = [
-    { title: '支付平台', dataIndex: 'platformLabel', width: 150 },
+    {
+      title: '支付平台',
+      dataIndex: 'platformLabel',
+      width: 150,
+      sorter: (a, b) => a.platformLabel.localeCompare(b.platformLabel, 'zh-CN'),
+    },
     { title: '账户别名', dataIndex: 'accountAlias', width: 200 },
-    { title: '主体名称', dataIndex: 'entityName', width: 140 },
+    {
+      title: '主体名称',
+      dataIndex: 'entityName',
+      width: 140,
+      sorter: (a, b) => a.entityName.localeCompare(b.entityName, 'zh-CN'),
+    },
     { title: '币种', dataIndex: 'currency', width: 90 },
     {
       title: '日终余额',
       dataIndex: 'dayEndBalance',
       width: 140,
       align: 'right',
+      sorter: (a, b) => a.dayEndBalance - b.dayEndBalance,
       render: (value: number) => (
         <span className={value > 0 ? 'balance-positive' : undefined}>{formatMoney(value)}</span>
       ),
@@ -281,6 +296,7 @@ export default function DayEndBalancePage({ config }: DayEndBalancePageProps) {
       dataIndex: 'frozenBalance',
       width: 120,
       align: 'right',
+      sorter: (a, b) => a.frozenBalance - b.frozenBalance,
       render: (value: number) => formatMoney(value),
     },
     { title: '日终日期', dataIndex: 'dayEndDate', width: 120 },
@@ -331,13 +347,13 @@ export default function DayEndBalancePage({ config }: DayEndBalancePageProps) {
               </Form.Item>
             </Col>
             <Col xs={24} sm={12} md={8} lg={6}>
-              <Form.Item label="账户别名" name="accountAlias">
-                <Select allowClear placeholder="全部" options={accountAliasOptions} />
+              <Form.Item label="主体名称" name="entityName">
+                <Select allowClear placeholder="全部" options={config.entityOptions} />
               </Form.Item>
             </Col>
             <Col xs={24} sm={12} md={8} lg={6}>
-              <Form.Item label="主体名称" name="entityName">
-                <Select allowClear placeholder="全部" options={config.entityOptions} />
+              <Form.Item label="账户别名" name="accountAlias">
+                <Select allowClear placeholder="全部" options={accountAliasOptions} />
               </Form.Item>
             </Col>
             <Col xs={24} sm={12} md={8} lg={6}>
@@ -366,25 +382,24 @@ export default function DayEndBalancePage({ config }: DayEndBalancePageProps) {
 
       <Card className="table-card" size="small">
         <div className="table-toolbar">
-          <div />
-          <Space wrap>
-            <Space size={8}>
-              <Text type="secondary">切换只看非0数据</Text>
-              <Switch checked={onlyNonZero} onChange={setOnlyNonZero} />
+          <Space wrap size={16} align="center" className="table-toolbar-actions">
+            <QuickZeroFilter label="日终余额" value={dayEndFilter} onChange={setDayEndFilter} />
+            <QuickZeroFilter label="冻结余额" value={frozenFilter} onChange={setFrozenFilter} />
+            <Space wrap>
+              <Button icon={<HistoryOutlined />} onClick={() => setRecentOpen(true)}>
+                最近计算
+              </Button>
+              <Button type="primary" icon={<RedoOutlined />} onClick={handleOpenRecalc}>
+                重新计算
+              </Button>
+              <Button
+                type="primary"
+                icon={<DownloadOutlined />}
+                onClick={() => message.success('导出任务已提交（演示）')}
+              >
+                导出数据
+              </Button>
             </Space>
-            <Button icon={<HistoryOutlined />} onClick={() => setRecentOpen(true)}>
-              最近计算
-            </Button>
-            <Button type="primary" icon={<RedoOutlined />} onClick={handleOpenRecalc}>
-              重新计算
-            </Button>
-            <Button
-              type="primary"
-              icon={<DownloadOutlined />}
-              onClick={() => message.success('导出任务已提交（演示）')}
-            >
-              导出数据
-            </Button>
           </Space>
         </div>
 

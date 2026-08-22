@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { ConfigProvider, Layout, Menu, theme } from 'antd';
-import {
-  BankOutlined,
-  TransactionOutlined,
-  WalletOutlined,
-} from '@ant-design/icons';
+import { BankOutlined, TransactionOutlined } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import 'dayjs/locale/zh-cn';
 import dayjs from 'dayjs';
+import AccountBalancePage from './pages/AccountBalancePage';
 import DayEndBalancePage from './pages/DayEndBalancePage';
-import FlowDetailsPage from './pages/FlowDetailsPage';
-import { FLOW_PAGE_CONFIGS, PAGE_CONFIGS, type PageKey } from './mockData';
+import { ACCOUNT_BALANCE_PAGE_CONFIG, PAGE_CONFIGS, type PageKey } from './mockData';
+import { APP_VERSION } from './constants';
 import './App.css';
 
 dayjs.locale('zh-cn');
@@ -24,30 +21,17 @@ const MENU_ITEMS: MenuProps['items'] = [
     icon: <BankOutlined />,
     label: '公司业务',
     children: [
+      { key: 'receipt-account-balance', label: '收款账户余额' },
       { key: 'receipt-balance', label: '收款日终余额' },
-      { key: 'flow-details', label: '流水明细' },
-    ],
-  },
-  {
-    key: 'advance',
-    icon: <WalletOutlined />,
-    label: '垫资业务',
-    children: [
-      { key: 'advance-balance', label: '垫资日终余额' },
-      { key: 'advance-flow', label: '垫资交易明细' },
     ],
   },
 ];
 
 function App() {
   const [collapsed, setCollapsed] = useState(false);
-  const [activePage, setActivePage] = useState<PageKey>('advance-flow');
-  const [menuOpenKeys, setMenuOpenKeys] = useState<string[]>(['company', 'advance']);
-
-  const isBalancePage = activePage === 'receipt-balance' || activePage === 'advance-balance';
-  const isFlowPage = activePage === 'flow-details' || activePage === 'advance-flow';
-  const balanceConfig = isBalancePage ? PAGE_CONFIGS[activePage] : null;
-  const flowConfig = isFlowPage ? FLOW_PAGE_CONFIGS[activePage] : null;
+  const [activePage, setActivePage] = useState<PageKey>('receipt-account-balance');
+  const [menuOpenKeys, setMenuOpenKeys] = useState<string[]>(['company']);
+  const balanceConfig = activePage === 'receipt-balance' ? PAGE_CONFIGS['receipt-balance'] : null;
 
   return (
     <ConfigProvider
@@ -69,7 +53,7 @@ function App() {
             FUND
           </div>
           <div className="header-title">资金管理系统</div>
-          <div className="header-build">本地演示</div>
+          <div className="header-build">v{APP_VERSION}</div>
         </Header>
 
         <Layout>
@@ -88,12 +72,7 @@ function App() {
               onOpenChange={setMenuOpenKeys}
               items={MENU_ITEMS}
               onClick={({ key }) => {
-                if (
-                  key === 'receipt-balance' ||
-                  key === 'advance-balance' ||
-                  key === 'flow-details' ||
-                  key === 'advance-flow'
-                ) {
+                if (key === 'receipt-account-balance' || key === 'receipt-balance') {
                   setActivePage(key);
                 }
               }}
@@ -101,8 +80,8 @@ function App() {
           </Sider>
 
           <Content className="app-content">
-            {flowConfig ? (
-              <FlowDetailsPage key={flowConfig.key} config={flowConfig} />
+            {activePage === 'receipt-account-balance' ? (
+              <AccountBalancePage config={ACCOUNT_BALANCE_PAGE_CONFIG} />
             ) : balanceConfig ? (
               <DayEndBalancePage key={balanceConfig.key} config={balanceConfig} />
             ) : null}

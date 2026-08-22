@@ -24,6 +24,18 @@ export interface BalanceRecord {
   dayEndDate: string;
 }
 
+export interface AccountBalanceRecord {
+  id: string;
+  entityName: string;
+  accountNo: string;
+  platform: string;
+  platformLabel: string;
+  currency: string;
+  balance: number;
+  platformUpdateTime?: string;
+  updateTime: string;
+}
+
 export interface CalcRecord {
   id: string;
   submitTime: string;
